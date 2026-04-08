@@ -1,0 +1,46 @@
+# ==============================================================================
+# 🧩 乡村旅游推荐系统数据集配置文件 (V5.0 极致加速版)
+# ==============================================================================
+
+# --- 1. 数据原子文件定义 ---
+field_separator: "\t"            # 必须与 export 脚本中的 sep='\t' 严格一致
+USER_ID_FIELD: user_id           # 对应 .inter 中的 user_id:token
+ITEM_ID_FIELD: item_id           # 对应 .inter 中的 item_id:token
+RATING_FIELD: rating             # 对应 .inter 中的 rating:float
+TIME_FIELD: timestamp            # 对应 .inter 中的 timestamp:float
+
+# 显式声明加载列（去掉后缀）
+load_col:
+  inter: [user_id, item_id, rating, timestamp]
+
+# --- 2. 硬件与性能自适应 (针对 CPU 优化) ---
+# 话术：在调试阶段降低复杂度以换取快速反馈，正式实验时可调回 64/3
+embedding_size: 16               # 🟢 减小维度，大幅提升 CPU 矩阵运算速度
+n_layers: 1                      # 🟢 减小层数，初次炼丹建议 1 层，确保逻辑跑通
+reg_weight: 1e-04
+
+# --- 3. 学习与优化 ---
+learner: adam
+learning_rate: 0.001
+train_batch_size: 4096           # 🟢 增大 Batch，减少 CPU 与内存间的频繁交换
+epochs: 50                       # 仿真数据 50 轮足以收敛
+stopping_step: 5                 # 5 轮不涨就停，节省时间
+eval_step: 10                    # 🟢 性能关键：每 10 轮才评估一次，跳过繁琐的排序计算
+
+# --- 4. 评估设置 ---
+eval_args:
+  split: {'RS': [0.8, 0.1, 0.1]}
+  group_by: user
+  order: TO
+  mode: full
+
+metrics: ["Recall", "NDCG"]      # 调试期只看核心指标，加快评估速度
+topk: [10]                       # 核心关注 Top 10
+valid_metric: Recall@10
+
+# --- 5. 路径加固 (工程核心) ---
+# 注意：RecBole 会自动在 data_path 后面寻找以 dataset 命名的文件夹
+# 如果你的结构是 /dataset/rural/rural.inter，这里应该指向父级
+data_path: 'dataset/'
+checkpoint_dir: 'saved/'
+show_progress: True

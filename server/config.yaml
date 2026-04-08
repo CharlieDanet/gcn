@@ -1,0 +1,66 @@
+# 应用基础配置
+# 此文件由系统初始化向导自动生成
+# 生成时间: 2026-03-10 00:05:48
+
+# 已初始化标记
+initialized: true
+
+app:
+  name: "FastAPI-Vue-Admin"
+  version: "1.0.6"
+  host: "127.0.0.1"
+  port: 9090
+  env: "dev"
+  api_prefix: "/api"
+  reload: true
+  api_status_enabled: true
+
+jwt:
+  algorithm: "HS256"
+  secret_key: "852d86dea0bbd550659f1ac37602548c8f807fd259ac5ff35f3a1b43514455d7"
+  salt: "fastapi-vue-admin"
+  expire_minutes: 1440
+  redis_expire_minutes: 30
+
+database:
+  engine: "mysql"
+  host: "127.0.0.1"
+  port: 3306
+  username: "root"
+  password: "123456"
+  database: "fva"
+  pool_size: 10
+  pool_timeout: 30
+  echo: false
+  timezone: "Asia/Shanghai"
+  charset: "utf8mb4"
+
+redis:
+  host: "127.0.0.1"
+  port: 6379
+  password: "a1b2c3"
+  database: 1
+  max_connections: 10
+  socket_timeout: 5
+  retry_on_timeout: true
+
+# Tortoise ORM 专用模型注册（唯一数据源，settings.py 据此生成 DB_CONFIG）
+# app 名称需与各模型 Meta.app 一致：system / business；每个 app 需在 settings 中挂 default_connection
+tortoise_apps:
+  system:
+    - "models.user"
+    - "models.department"
+    - "models.role"
+    - "models.config"
+    - "models.file"
+    - "models.log"
+    - "models.permission"
+    - "models.casbin"
+    - "models.notification"
+  business:
+    - "models.scenic"
+    - "models.behavior"
+    - "models.interaction"
+    - "models.metric"
+  aerich:
+    - "aerich.models"
